@@ -1,0 +1,25 @@
+# STATE.md — Estado Vivo del Proyecto (`ruc-mcp-demo`)
+
+## Fase Actual
+- **Fase:** Implementación (Fase 2 de Arquitectura completada; contratos congelados).
+- **Rama activa esperada:** `dev` (creada a partir del commit inicial en `main`).
+
+## Decisiones Cerradas
+- **ADR-001:** Monolito Python (`FastAPI` + `MCP` + `Jinja2` + CSS/JS nativo) en un único servicio en Railway.
+- **ADR-002:** Proveedor OAuth 2.1 propio (PKCE `S256` + DCR `/oauth/register`) persistido en PostgreSQL, emitiendo JWT `HS256` (TTL 4h).
+- **ADR-003:** Escritura controlada en dos pasos (`create_ruc` rechaza duplicados devolviendo el registro actual; `update_ruc` actualiza tras confirmación) + validación SUNAT módulo 11 + RBAC en doble capa (`tools/list` y `tools/call`) + tabla `audit_logs`.
+- **Dashboard:** Acceso directo de solo lectura en `/` sin login (muestra RUCs y `audit_logs`); autenticación exigida únicamente en el flujo OAuth del conector `/mcp`.
+
+## Tablero de Tareas (Handoffs)
+| Orden | Archivo de Handoff | Rol | Estado | Notas |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | `docs/handoffs/01-devops-entorno-local.md` | `devops` | PENDIENTE | PostgreSQL local vía Docker Compose |
+| 2 | `docs/handoffs/02-backend-core-y-bd.md` | `backend` | PENDIENTE | Core, ORM, Alembic, Seed y `/health` |
+| 3 | `docs/handoffs/03-backend-oauth21.md` | `backend` | PENDIENTE | OAuth 2.1 (DCR, PKCE, JWT) |
+| 4 | `docs/handoffs/04-backend-mcp-y-ruc.md` | `backend` | PENDIENTE | Validador Mod-11, RBAC, 5 tools MCP y API lectura |
+| 5 | `docs/handoffs/05-frontend-ui-dashboard-y-login.md` | `frontend-ui` | PENDIENTE | Discovery UI/UX + Jinja2 Dashboard y Login OAuth |
+| 6 | `docs/handoffs/06-qa-auditor-verificacion.md` | `qa-auditor` | PENDIENTE | Integración OAuth/MCP/RBAC + compuerta AppSec |
+| 7 | `docs/handoffs/07-devops-despliegue-railway.md` | `devops` | PENDIENTE | Dockerfile, Railway y guía MCP Inspector/ChatGPT |
+
+## Notas de Traspaso
+- Al finalizar los 7 hitos, exportar `docs/video-brief.md` para el proyecto independiente de video en Remotion.
