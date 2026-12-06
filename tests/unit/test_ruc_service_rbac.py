@@ -12,14 +12,14 @@ from app.api.dashboard_routes import get_audit_service, get_ruc_service, router 
 from app.core.config import Settings
 from app.core.exceptions import ForbiddenError, ValidationError, register_exception_handlers
 from app.core.security import AuthenticatedUser, create_access_token
-from app.db.models import AuditLog, Ruc
+from app.db.models import AuditLog, Ruc, User
 from app.mcp.rbac import allowed_tools_for_role
 from app.mcp.server import McpBearerAuthASGI, create_mcp_server
 from app.repositories.audit_repository import AuditRepository
 from app.repositories.ruc_repository import RucRepository
 from app.schemas.ruc import RucCreateDTO, RucUpdateDTO
 from app.services.audit_service import AuditService
-from app.services.ruc_service import RucService
+from app.services.ruc_service import RucService, _to_detail_dto
 
 
 def _make_user(role: str) -> AuthenticatedUser:
@@ -464,4 +464,61 @@ async def test_mcp_streamable_http_double_layer_rbac_list_and_call() -> None:
     assert recorded_events[0]["decision"] == "DENIED"
     assert recorded_events[0]["tool_name"] == "delete_ruc"
     assert recorded_events[0]["role"] == "viewer"
+
+
+@pytest.mark.asyncio
+async def test_update_ruc_overrides_stale_loaded_updater_username_and_preserves_creator() -> None:
+    store = InMemoryRucAndAuditStore()
+    record = store.add_sample_ruc()
+    admin_orm = User(
+        id=uuid.uuid4(),
+        username="admin",
+        password_hash="hash",
+        role="admin",
+        is_active=True,
+    )
+    record.creator = admin_orm
+    record.updater = admin_orm
+
+    service, _, _ = store.build_services()
+    operator = _make_user("operator")
+
+    updated = await service.mcp_update_ruc(
+        operator,
+        "20601820111",
+        RucUpdateDTO(department="Cusco"),
+    )
+    assert updated["created_by_username"] == "admin"
+    assert updated["updated_by_username"] == "operator"
+
+
+def test_to_detail_dto_does_not_trigger_lazy_load_on_unloaded_relationships() -> None:
+    now = datetime.now(timezone.utc)
+    record = Ruc(
+        ruc="20100047218",
+        business_name="EMPRESA SIN RELACIONES CARGADAS S.A.C.",
+        taxpayer_type="S.A.C.",
+        status="ACTIVO",
+        condition="HABIDO",
+        extra_data={},
+        created_at=now,
+        updated_at=now,
+    )
+    # Simulate an unloaded SQLAlchemy relationship that would raise MissingGreenlet if accessed
+    from sqlalchemy import inspect as sa_inspect
+
+    state = sa_inspect(record)
+    state.expired_attributes.update({"creator", "updater"})
+
+    dto = _to_detail_dto(
+        record,
+        created_by_username_override="operator",
+        updated_by_username_override="operator",
+    )
+    assert dto.created_by_username == "operator"
+    assert dto.updated_by_username == "operator"
+
+    dto_unloaded = _to_detail_dto(record)
+    assert dto_unloaded.created_by_username is None
+    assert dto_unloaded.updated_by_username is None
 

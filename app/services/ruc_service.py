@@ -2,6 +2,7 @@ from datetime import datetime, timezone
 import logging
 from typing import Any
 
+from sqlalchemy import inspect as sa_inspect
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import ForbiddenError, NotFoundError, ValidationError
@@ -31,18 +32,31 @@ _DUPLICATE_RESPONSE_MESSAGE = (
 )
 
 
+def _loaded_relationship_username(record: Ruc, attr_name: str) -> str | None:
+    """Read username from an already-loaded relationship without triggering async lazy load."""
+    state = sa_inspect(record, raiseerr=False)
+    if state is not None and attr_name in state.unloaded:
+        return None
+    related = record.__dict__.get(attr_name)
+    return related.username if related is not None else None
+
+
 def _to_detail_dto(
     record: Ruc,
     *,
-    fallback_created_by_username: str | None = None,
-    fallback_updated_by_username: str | None = None,
+    created_by_username_override: str | None = None,
+    updated_by_username_override: str | None = None,
 ) -> RucDetailDTO:
     """Convert a Ruc ORM model into a public RucDetailDTO without leaking ORM state."""
     created_by_username = (
-        record.creator.username if getattr(record, "creator", None) else fallback_created_by_username
+        created_by_username_override
+        if created_by_username_override is not None
+        else _loaded_relationship_username(record, "creator")
     )
     updated_by_username = (
-        record.updater.username if getattr(record, "updater", None) else fallback_updated_by_username
+        updated_by_username_override
+        if updated_by_username_override is not None
+        else _loaded_relationship_username(record, "updater")
     )
     now = datetime.now(timezone.utc)
     return RucDetailDTO(
@@ -303,8 +317,8 @@ class RucService:
 
         return _to_detail_dto(
             record,
-            fallback_created_by_username=user.username,
-            fallback_updated_by_username=user.username,
+            created_by_username_override=user.username,
+            updated_by_username_override=user.username,
         ).model_dump(mode="json")
 
     async def mcp_update_ruc(
@@ -391,7 +405,7 @@ class RucService:
 
         return _to_detail_dto(
             record,
-            fallback_updated_by_username=user.username,
+            updated_by_username_override=user.username,
         ).model_dump(mode="json")
 
     async def mcp_delete_ruc(
