@@ -68,8 +68,93 @@ export function getMockRucList({ q = "", status = "" } = {}) {
   };
 }
 
+const SUNAT_WEIGHTS = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2];
+const VALID_RUC_PREFIXES = new Set(["10", "15", "17", "20"]);
+
+function validateSunatRucMock(value) {
+  if (typeof value !== "string" || !/^\d{11}$/.test(value)) {
+    return "El RUC debe contener exactamente 11 dígitos numéricos";
+  }
+  if (!VALID_RUC_PREFIXES.has(value.slice(0, 2))) {
+    return "El RUC debe iniciar con un prefijo válido SUNAT (10, 15, 17 o 20)";
+  }
+  let weightedSum = 0;
+  for (let i = 0; i < 10; i += 1) {
+    weightedSum += Number(value[i]) * SUNAT_WEIGHTS[i];
+  }
+  const diff = 11 - (weightedSum % 11);
+  const expectedDigit = diff === 10 ? 0 : diff === 11 ? 1 : diff;
+  if (Number(value[10]) !== expectedDigit) {
+    return "Dígito verificador SUNAT (módulo 11) inválido";
+  }
+  return null;
+}
+
 export function getMockRucDetail(ruc) {
   return MOCK_RUCS.find((item) => item.ruc === ruc) || null;
+}
+
+export function createMockRuc(payload) {
+  const rucError = validateSunatRucMock(payload?.ruc);
+  if (rucError) {
+    throw {
+      statusCode: 422,
+      message: "Invalid request parameters",
+      details: [{ loc: ["body", "ruc"], msg: rucError, type: "value_error" }],
+    };
+  }
+
+  const requiredFields = ["business_name", "taxpayer_type", "status", "condition"];
+  const missingDetails = [];
+  for (const field of requiredFields) {
+    if (typeof payload?.[field] !== "string" || !payload[field].trim()) {
+      missingDetails.push({
+        loc: ["body", field],
+        msg: "El campo no puede estar vacío",
+        type: "value_error",
+      });
+    }
+  }
+  if (missingDetails.length > 0) {
+    throw {
+      statusCode: 422,
+      message: "Invalid request parameters",
+      details: missingDetails,
+    };
+  }
+
+  const existing = getMockRucDetail(payload.ruc);
+  if (existing) {
+    throw {
+      statusCode: 409,
+      message: "El RUC ya existe en la base de datos. No se permite sobrescribir desde el alta manual.",
+      details: { existing_record: existing },
+    };
+  }
+
+  const nowIso = new Date().toISOString();
+  const created = {
+    ruc: payload.ruc.trim(),
+    business_name: payload.business_name.trim(),
+    trade_name: payload.trade_name || null,
+    taxpayer_type: payload.taxpayer_type.trim(),
+    status: payload.status.trim(),
+    condition: payload.condition.trim(),
+    start_date: payload.start_date || null,
+    fiscal_address: payload.fiscal_address || null,
+    department: payload.department || null,
+    province: payload.province || null,
+    district: payload.district || null,
+    economic_activity: payload.economic_activity || null,
+    source_notes: payload.source_notes || null,
+    extra_data: payload.extra_data && typeof payload.extra_data === "object" ? payload.extra_data : {},
+    created_by_username: null,
+    updated_by_username: null,
+    created_at: nowIso,
+    updated_at: nowIso,
+  };
+  MOCK_RUCS.unshift(created);
+  return created;
 }
 
 export function getMockAuditLogs({ role = "", decision = "" } = {}) {

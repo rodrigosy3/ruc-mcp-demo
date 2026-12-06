@@ -1,6 +1,6 @@
 // Main Dashboard controller: global error boundary, KPIs, accessible tabs, filters, and tables.
 import { fetchAuditLogs, fetchHealth, fetchRucs } from "./api.js";
-import { createRucDetailModal } from "./modal.js";
+import { createRucDetailModal, createRucFormModal } from "./modal.js";
 
 const DATE_TIME_FORMATTER = new Intl.DateTimeFormat("es-PE", {
   year: "numeric",
@@ -148,6 +148,10 @@ function initDashboard() {
   const rucRetryBtn = document.getElementById("ruc-retry-btn");
   const rucTableWrapper = document.getElementById("ruc-table-wrapper");
   const rucTableBody = document.getElementById("ruc-table-body");
+  const openCreateRucBtn = document.getElementById("open-create-ruc-btn");
+  const rucCreateFeedback = document.getElementById("ruc-create-feedback");
+  const rucCreateFeedbackText = document.getElementById("ruc-create-feedback-text");
+  const rucCreateFeedbackDismiss = document.getElementById("ruc-create-feedback-dismiss");
 
   // Audit tab elements
   const auditFilterForm = document.getElementById("audit-filter-form");
@@ -165,6 +169,37 @@ function initDashboard() {
   const auditTableBody = document.getElementById("audit-table-body");
 
   const rucModal = createRucDetailModal({ formatTimestamp, createStatusBadge });
+
+  async function handleRucCreated(createdRecord) {
+    const activeQuery = rucSearchInput.value.trim().toLowerCase();
+    const activeStatus = rucStatusSelect.value.trim().toUpperCase();
+
+    const matchesActiveQuery =
+      !activeQuery ||
+      createdRecord.ruc.toLowerCase().includes(activeQuery) ||
+      createdRecord.business_name.toLowerCase().includes(activeQuery) ||
+      (createdRecord.trade_name &&
+        createdRecord.trade_name.toLowerCase().includes(activeQuery));
+    const matchesActiveStatus =
+      !activeStatus || createdRecord.status.toUpperCase() === activeStatus;
+
+    if (!matchesActiveQuery) {
+      rucSearchInput.value = "";
+    }
+    if (!matchesActiveStatus) {
+      rucStatusSelect.value = "";
+    }
+
+    await loadRucs();
+
+    if (rucCreateFeedback && rucCreateFeedbackText) {
+      rucCreateFeedbackText.textContent =
+        `RUC ${createdRecord.ruc} (${createdRecord.business_name}) registrado correctamente.`;
+      rucCreateFeedback.hidden = false;
+    }
+  }
+
+  const rucCreateModal = createRucFormModal({ onCreated: handleRucCreated });
 
   let rucsAbortController = null;
   let auditAbortController = null;
@@ -483,6 +518,16 @@ function initDashboard() {
 
   rucRetryBtn.addEventListener("click", () => {
     void loadRucs();
+  });
+
+  openCreateRucBtn?.addEventListener("click", () => {
+    rucCreateModal.open(openCreateRucBtn);
+  });
+
+  rucCreateFeedbackDismiss?.addEventListener("click", () => {
+    if (rucCreateFeedback) {
+      rucCreateFeedback.hidden = true;
+    }
   });
 
   // Wire up Audit filters & retry actions

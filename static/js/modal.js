@@ -1,8 +1,46 @@
-// Accessible RUC detail modal controller with keyboard trap, Escape close, and JSON copy.
-import { fetchRucDetail } from "./api.js";
+// Accessible modal controllers for RUC inspection and manual registration.
+import { createRuc, fetchRucDetail } from "./api.js";
 
 const FOCUSABLE_SELECTOR =
-  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
+
+const FIELD_LABELS = {
+  ruc: "Número RUC",
+  business_name: "Razón social",
+  taxpayer_type: "Tipo de contribuyente",
+  status: "Estado SUNAT",
+  condition: "Condición domiciliaria",
+  trade_name: "Nombre comercial",
+  start_date: "Fecha de inicio",
+  fiscal_address: "Domicilio fiscal",
+  department: "Departamento",
+  province: "Provincia",
+  district: "Distrito",
+  economic_activity: "Actividad económica",
+  source_notes: "Notas de origen",
+  extra_data: "Metadatos extendidos (extra_data)",
+};
+
+function trapDialogFocus(event, dialog) {
+  if (event.key !== "Tab") {
+    return;
+  }
+  const focusable = Array.from(dialog.querySelectorAll(FOCUSABLE_SELECTOR)).filter(
+    (el) => !el.closest("[hidden]"),
+  );
+  if (focusable.length === 0) {
+    return;
+  }
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+}
 
 export function createRucDetailModal({ formatTimestamp, createStatusBadge }) {
   const backdrop = document.getElementById("ruc-modal-backdrop");
@@ -160,23 +198,7 @@ export function createRucDetailModal({ formatTimestamp, createStatusBadge }) {
       close();
       return;
     }
-    if (event.key === "Tab") {
-      const focusable = Array.from(dialog.querySelectorAll(FOCUSABLE_SELECTOR)).filter(
-        (el) => !el.closest("[hidden]"),
-      );
-      if (focusable.length === 0) {
-        return;
-      }
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    }
+    trapDialogFocus(event, dialog);
   }
 
   async function handleCopyJson() {
@@ -211,6 +233,301 @@ export function createRucDetailModal({ formatTimestamp, createStatusBadge }) {
     void handleCopyJson();
   });
   document.addEventListener("keydown", handleKeydown);
+
+  return { open, close };
+}
+
+export function createRucFormModal({ onCreated }) {
+  const backdrop = document.getElementById("ruc-create-modal-backdrop");
+  const dialog = document.getElementById("ruc-create-modal-dialog");
+  const form = document.getElementById("ruc-create-form");
+  const closeBtn = document.getElementById("ruc-create-close-btn");
+  const cancelBtn = document.getElementById("ruc-create-cancel-btn");
+  const submitBtn = document.getElementById("ruc-create-submit-btn");
+
+  const errorBanner = document.getElementById("ruc-create-error-banner");
+  const errorTitle = document.getElementById("ruc-create-error-title");
+  const errorList = document.getElementById("ruc-create-error-list");
+  const schemaDetails = document.getElementById("ruc-create-schema-details");
+  const payloadPreview = document.getElementById("ruc-create-payload-preview");
+
+  const fields = {
+    ruc: document.getElementById("create-ruc"),
+    business_name: document.getElementById("create-business-name"),
+    taxpayer_type: document.getElementById("create-taxpayer-type"),
+    status: document.getElementById("create-status"),
+    condition: document.getElementById("create-condition"),
+    trade_name: document.getElementById("create-trade-name"),
+    start_date: document.getElementById("create-start-date"),
+    fiscal_address: document.getElementById("create-fiscal-address"),
+    department: document.getElementById("create-department"),
+    province: document.getElementById("create-province"),
+    district: document.getElementById("create-district"),
+    economic_activity: document.getElementById("create-economic-activity"),
+    source_notes: document.getElementById("create-source-notes"),
+    extra_data: document.getElementById("create-extra-data"),
+  };
+
+  let isSubmitting = false;
+  let lastTriggerElement = null;
+
+  function clearFieldErrors() {
+    for (const input of Object.values(fields)) {
+      input.classList.remove("field-input--error");
+      input.removeAttribute("aria-invalid");
+    }
+  }
+
+  function markFieldError(fieldName) {
+    const input = fields[fieldName];
+    if (input) {
+      input.classList.add("field-input--error");
+      input.setAttribute("aria-invalid", "true");
+    }
+  }
+
+  function hideErrorBanner() {
+    errorBanner.hidden = true;
+    errorTitle.textContent = "";
+    errorList.replaceChildren();
+    errorList.hidden = true;
+  }
+
+  function showErrorBanner(title, detailItems = []) {
+    errorTitle.textContent = title;
+    errorList.replaceChildren();
+    for (const itemText of detailItems) {
+      const li = document.createElement("li");
+      li.textContent = itemText;
+      errorList.appendChild(li);
+    }
+    errorList.hidden = detailItems.length === 0;
+    errorBanner.hidden = false;
+  }
+
+  function parseExtraDataInput(rawText) {
+    const trimmed = String(rawText ?? "").trim();
+    if (!trimmed) {
+      return {};
+    }
+    let parsed;
+    try {
+      parsed = JSON.parse(trimmed);
+    } catch {
+      throw new Error("El campo extra_data debe contener JSON válido (ejemplo: {}).");
+    }
+    if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
+      throw new Error("El campo extra_data debe ser un objeto JSON plano (ejemplo: {\"clave\": \"valor\"}).");
+    }
+    return parsed;
+  }
+
+  function buildPayload({ strictExtraData = true } = {}) {
+    const optionalString = (inputEl) => {
+      const trimmed = inputEl.value.trim();
+      return trimmed ? trimmed : null;
+    };
+
+    let extraDataValue;
+    if (strictExtraData) {
+      extraDataValue = parseExtraDataInput(fields.extra_data.value);
+    } else {
+      try {
+        extraDataValue = parseExtraDataInput(fields.extra_data.value);
+      } catch {
+        extraDataValue = "<JSON inválido pendiente de corregir>";
+      }
+    }
+
+    return {
+      ruc: fields.ruc.value.trim(),
+      business_name: fields.business_name.value.trim(),
+      taxpayer_type: fields.taxpayer_type.value.trim(),
+      status: fields.status.value.trim(),
+      condition: fields.condition.value.trim(),
+      trade_name: optionalString(fields.trade_name),
+      start_date: optionalString(fields.start_date),
+      fiscal_address: optionalString(fields.fiscal_address),
+      department: optionalString(fields.department),
+      province: optionalString(fields.province),
+      district: optionalString(fields.district),
+      economic_activity: optionalString(fields.economic_activity),
+      source_notes: optionalString(fields.source_notes),
+      extra_data: extraDataValue,
+    };
+  }
+
+  function updatePayloadPreview() {
+    if (!schemaDetails.open) {
+      return;
+    }
+    const previewPayload = buildPayload({ strictExtraData: false });
+    payloadPreview.textContent = JSON.stringify(previewPayload, null, 2);
+  }
+
+  function setSubmittingState(submitting) {
+    isSubmitting = submitting;
+    submitBtn.disabled = submitting;
+    submitBtn.textContent = submitting ? "Guardando..." : "Guardar RUC";
+    cancelBtn.disabled = submitting;
+    closeBtn.disabled = submitting;
+  }
+
+  function validateClientFields() {
+    const errors = [];
+    let firstInvalidInput = null;
+
+    const requiredOrder = ["ruc", "business_name", "taxpayer_type", "status", "condition"];
+    for (const key of requiredOrder) {
+      if (!fields[key].value.trim()) {
+        markFieldError(key);
+        errors.push(`${FIELD_LABELS[key]} es obligatorio.`);
+        if (!firstInvalidInput) {
+          firstInvalidInput = fields[key];
+        }
+      }
+    }
+
+    try {
+      parseExtraDataInput(fields.extra_data.value);
+    } catch (jsonError) {
+      markFieldError("extra_data");
+      errors.push(jsonError.message);
+      if (!firstInvalidInput) {
+        firstInvalidInput = fields.extra_data;
+      }
+    }
+
+    if (errors.length > 0) {
+      showErrorBanner("Corrige los siguientes campos antes de guardar:", errors);
+      firstInvalidInput?.focus();
+      return false;
+    }
+    return true;
+  }
+
+  function formatApiErrorDetails(error) {
+    if (error?.statusCode === 409) {
+      const existing = error?.details?.existing_record;
+      const items = [];
+      if (existing && typeof existing === "object") {
+        items.push(
+          `Registro actual en padrón: RUC ${existing.ruc || "—"} — ${existing.business_name || "Sin razón social"} (${existing.status || "—"}).`,
+        );
+      }
+      return {
+        title: error.message || "El RUC ya se encuentra registrado en la base de datos.",
+        items,
+      };
+    }
+
+    if (error?.statusCode === 422 && Array.isArray(error?.details)) {
+      const items = [];
+      for (const issue of error.details) {
+        const loc = Array.isArray(issue?.loc) ? issue.loc : [];
+        const fieldKey = loc[loc.length - 1];
+        if (typeof fieldKey === "string") {
+          markFieldError(fieldKey);
+        }
+        const label = FIELD_LABELS[fieldKey] || fieldKey || "Campo";
+        const msg = typeof issue?.msg === "string" ? issue.msg : "Valor inválido";
+        items.push(`${label}: ${msg.replace(/^Value error,\s*/i, "")}`);
+      }
+      return {
+        title: "El servidor rechazó los datos por validación (HTTP 422):",
+        items,
+      };
+    }
+
+    return {
+      title: error?.message || "No fue posible registrar el RUC en este momento.",
+      items: [],
+    };
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (isSubmitting) {
+      return;
+    }
+
+    clearFieldErrors();
+    hideErrorBanner();
+
+    if (!validateClientFields()) {
+      return;
+    }
+
+    const payload = buildPayload({ strictExtraData: true });
+    setSubmittingState(true);
+
+    try {
+      const createdRecord = await createRuc(payload);
+      form.reset();
+      fields.extra_data.value = "{}";
+      clearFieldErrors();
+      hideErrorBanner();
+      updatePayloadPreview();
+      close();
+      await onCreated(createdRecord);
+    } catch (error) {
+      console.error("[RucCreateModal] Failed creating RUC:", error);
+      const { title, items } = formatApiErrorDetails(error);
+      showErrorBanner(title, items);
+      errorBanner.scrollIntoView({ block: "nearest" });
+    } finally {
+      setSubmittingState(false);
+    }
+  }
+
+  function open(triggerElement = null) {
+    lastTriggerElement = triggerElement || document.activeElement;
+    hideErrorBanner();
+    clearFieldErrors();
+    updatePayloadPreview();
+    backdrop.hidden = false;
+    document.body.style.overflow = "hidden";
+    fields.ruc.focus();
+  }
+
+  function close() {
+    if (backdrop.hidden || isSubmitting) {
+      return;
+    }
+    backdrop.hidden = true;
+    document.body.style.overflow = "";
+
+    if (lastTriggerElement && typeof lastTriggerElement.focus === "function") {
+      lastTriggerElement.focus();
+    }
+    lastTriggerElement = null;
+  }
+
+  form.addEventListener("submit", (event) => {
+    void handleSubmit(event);
+  });
+  form.addEventListener("input", updatePayloadPreview);
+  form.addEventListener("change", updatePayloadPreview);
+  schemaDetails.addEventListener("toggle", updatePayloadPreview);
+
+  closeBtn.addEventListener("click", close);
+  cancelBtn.addEventListener("click", close);
+  backdrop.addEventListener("click", (event) => {
+    if (event.target === backdrop) {
+      close();
+    }
+  });
+  document.addEventListener("keydown", (event) => {
+    if (backdrop.hidden) {
+      return;
+    }
+    if (event.key === "Escape") {
+      event.preventDefault();
+      close();
+      return;
+    }
+    trapDialogFocus(event, dialog);
+  });
 
   return { open, close };
 }

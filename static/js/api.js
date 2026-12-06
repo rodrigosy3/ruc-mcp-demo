@@ -1,5 +1,6 @@
-// Typed read-only HTTP client aligned with Handoffs 02, 04, and 05 contracts.
+// Typed HTTP client aligned with Handoffs 02, 04, 05, 08, and 09 contracts.
 import {
+  createMockRuc,
   getMockAuditLogs,
   getMockHealth,
   getMockRucDetail,
@@ -78,40 +79,68 @@ export class ApiClientError extends Error {
    * @param {string} message
    * @param {number} statusCode
    * @param {unknown} [cause]
+   * @param {unknown} [details]
    */
-  constructor(message, statusCode = 0, cause = undefined) {
+  constructor(message, statusCode = 0, cause = undefined, details = undefined) {
     super(message);
     this.name = "ApiClientError";
     this.statusCode = statusCode;
     this.cause = cause;
+    this.details = details;
   }
 }
 
 function isExplicitMockModeEnabled() {
-  return document.body?.dataset?.useMocks === "true";
+  return (
+    window.__RUC_MOCKS__ === true ||
+    document.body?.dataset?.useMocks === "true"
+  );
+}
+
+function resolveFriendlyErrorMessage(statusCode, errorPayload) {
+  if (statusCode === 404) {
+    return "El registro solicitado no existe.";
+  }
+  if (statusCode === 409) {
+    if (typeof errorPayload?.message === "string" && errorPayload.message.trim()) {
+      return errorPayload.message;
+    }
+    return "El RUC ya existe en la base de datos.";
+  }
+  if (statusCode === 422) {
+    return "Los datos ingresados no superaron la validación del servidor.";
+  }
+  return "El servidor no pudo procesar la solicitud en este momento.";
 }
 
 /**
- * Perform a JSON GET request without silent mock fallback on failure.
+ * Perform a JSON HTTP request without silent mock fallback on failure.
  * @param {string} path
- * @param {{ signal?: AbortSignal, allowStatusCodes?: number[] }} [options]
+ * @param {{ method?: "GET"|"POST", body?: unknown, signal?: AbortSignal, allowStatusCodes?: number[] }} [options]
  */
 async function requestJson(path, options = {}) {
-  const { signal, allowStatusCodes = [] } = options;
+  const { method = "GET", body = undefined, signal, allowStatusCodes = [] } = options;
+
+  const headers = { Accept: "application/json" };
+  const fetchInit = {
+    method,
+    headers,
+    cache: "no-store",
+    signal,
+  };
+  if (body !== undefined) {
+    headers["Content-Type"] = "application/json";
+    fetchInit.body = JSON.stringify(body);
+  }
 
   let response;
   try {
-    response = await fetch(path, {
-      method: "GET",
-      headers: { Accept: "application/json" },
-      cache: "no-store",
-      signal,
-    });
+    response = await fetch(path, fetchInit);
   } catch (networkError) {
     if (networkError?.name === "AbortError") {
       throw networkError;
     }
-    console.error(`[ApiClient] Network failure requesting ${path}:`, networkError);
+    console.error(`[ApiClient] Network failure requesting ${method} ${path}:`, networkError);
     throw new ApiClientError(
       "No fue posible establecer conexión con el servidor.",
       0,
@@ -122,28 +151,32 @@ async function requestJson(path, options = {}) {
   const isAllowedNonOk = allowStatusCodes.includes(response.status);
   if (!response.ok && !isAllowedNonOk) {
     let errorDetail = `HTTP ${response.status}`;
+    let errorPayload = null;
     try {
-      const errorPayload = await response.json();
-      if (typeof errorPayload?.detail === "string") {
+      errorPayload = await response.json();
+      if (typeof errorPayload?.message === "string") {
+        errorDetail = errorPayload.message;
+      } else if (typeof errorPayload?.detail === "string") {
         errorDetail = errorPayload.detail;
       }
     } catch {
       // Non-JSON error body; retain HTTP status detail for logging.
     }
-    console.error(`[ApiClient] Request failed on ${path} (${response.status}): ${errorDetail}`);
+    console.error(
+      `[ApiClient] Request failed on ${method} ${path} (${response.status}): ${errorDetail}`,
+    );
     throw new ApiClientError(
-      response.status === 404
-        ? "El registro solicitado no existe."
-        : "El servidor no pudo procesar la consulta en este momento.",
+      resolveFriendlyErrorMessage(response.status, errorPayload),
       response.status,
       errorDetail,
+      errorPayload?.details,
     );
   }
 
   try {
     return await response.json();
   } catch (parseError) {
-    console.error(`[ApiClient] Invalid JSON payload on ${path}:`, parseError);
+    console.error(`[ApiClient] Invalid JSON payload on ${method} ${path}:`, parseError);
     throw new ApiClientError(
       "La respuesta recibida del servidor tiene un formato inválido.",
       response.status,
@@ -231,4 +264,30 @@ export async function fetchAuditLogs(params = {}) {
   searchParams.set("offset", String(offset));
 
   return requestJson(`/api/v1/audit-logs?${searchParams.toString()}`, { signal });
+}
+
+/**
+ * Create a SUNAT RUC record manually via POST /api/v1/rucs (ADR-004).
+ * @param {Record<string, unknown>} payload
+ * @param {{ signal?: AbortSignal }} [options]
+ * @returns {Promise<RucDetailDTO>}
+ */
+export async function createRuc(payload, options = {}) {
+  if (isExplicitMockModeEnabled()) {
+    try {
+      return createMockRuc(payload);
+    } catch (mockError) {
+      throw new ApiClientError(
+        resolveFriendlyErrorMessage(mockError?.statusCode || 422, mockError),
+        mockError?.statusCode || 422,
+        mockError?.message,
+        mockError?.details,
+      );
+    }
+  }
+  return requestJson("/api/v1/rucs", {
+    method: "POST",
+    body: payload,
+    signal: options.signal,
+  });
 }

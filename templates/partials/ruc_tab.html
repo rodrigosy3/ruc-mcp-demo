@@ -30,10 +30,27 @@
       </div>
     </div>
 
-    <span id="ruc-results-summary" class="filter-summary" aria-live="polite">
-      Cargando directorio...
-    </span>
+    <div class="filter-actions">
+      <span id="ruc-results-summary" class="filter-summary" aria-live="polite">
+        Cargando directorio...
+      </span>
+      <button type="button" id="open-create-ruc-btn" class="btn btn--primary">
+        Registrar RUC
+      </button>
+    </div>
   </form>
+
+  <div id="ruc-create-feedback" class="feedback-banner" role="status" aria-live="polite" hidden>
+    <span id="ruc-create-feedback-text"></span>
+    <button
+      type="button"
+      id="ruc-create-feedback-dismiss"
+      class="btn btn--compact btn--ghost"
+      aria-label="Ocultar notificación"
+    >
+      Cerrar
+    </button>
+  </div>
 
   <!-- State 1: Loading -->
   <div id="ruc-loading-state" class="skeleton-list" role="status" aria-live="polite">

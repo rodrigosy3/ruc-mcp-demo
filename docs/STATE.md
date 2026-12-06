@@ -1,14 +1,14 @@
 # STATE.md — Estado Vivo del Proyecto (`ruc-mcp-demo`)
 
 ## Fase Actual
-- **Fase:** Implementación completada (7/7 handoffs cerrados; listo para despliegue manual en Railway).
+- **Fase:** Ampliación de alcance aprobada (Fase 2 de Arquitectura completada para Alta Manual de RUC en Dashboard; pendiente ejecución de Handoffs 08 al 10).
 - **Rama activa esperada:** `dev` (creada a partir del commit inicial en `main`).
 
 ## Decisiones Cerradas
 - **ADR-001:** Monolito Python (`FastAPI` + `MCP` + `Jinja2` + CSS/JS nativo) en un único servicio en Railway.
 - **ADR-002:** Proveedor OAuth 2.1 propio (PKCE `S256` + DCR `/oauth/register`) persistido en PostgreSQL, emitiendo JWT `HS256` (TTL 4h).
 - **ADR-003:** Escritura controlada en dos pasos (`create_ruc` rechaza duplicados devolviendo el registro actual; `update_ruc` actualiza tras confirmación) + validación SUNAT módulo 11 + RBAC en doble capa (`tools/list` y `tools/call`) + tabla `audit_logs`.
-- **Dashboard:** Acceso directo de solo lectura en `/` sin login (muestra RUCs y `audit_logs`); autenticación exigida únicamente en el flujo OAuth del conector `/mcp`.
+- **ADR-004:** Alta manual de RUC desde `/` vía modal y `POST /api/v1/rucs` sin login (modo demo) y sin registrar en `audit_logs`; modificación/eliminación y auditoría RBAC permanecen exclusivos de `/mcp`.
 
 ## Tablero de Tareas (Handoffs)
 | Orden | Archivo de Handoff | Rol | Estado | Notas |
@@ -20,6 +20,9 @@
 | 5 | `docs/handoffs/05-frontend-ui-dashboard-y-login.md` | `frontend-ui` | COMPLETADO | Design Tokens en `AGENTS.md`, plantillas SSR Jinja2 (`base`, `dashboard` + 5 parciales, `oauth_login`), CSS nativo (`tokens.css`, `app.css`) y JS modular tipado (`api.js`, `dashboard.js`, `modal.js`, `mocks.js`) verificados |
 | 6 | `docs/handoffs/06-qa-auditor-verificacion.md` | `qa-auditor` | COMPLETADO | Auditoría Fase A + Compuerta AppSec Fase B **APROBADAS** contra PostgreSQL real (`tests/unit`: 49/49 PASS, `tests/integration`: 10/10 PASS, `alembic check` OK). Reporte persistido en `docs/handoffs/qa-ruc-mcp.md` (0 hallazgos bloqueantes; 1 Medio y 1 Bajo no bloqueantes documentados) |
 | 7 | `docs/handoffs/07-devops-despliegue-railway.md` | `devops` | COMPLETADO | `Dockerfile` multi-stage + `non-root` (`uid=10001`) + `HEALTHCHECK`, `railway.toml` (`/health` + `ON_FAILURE`), `.github/workflows/ci.yml` y validación local `200 OK` contra PostgreSQL |
+| 8 | `docs/handoffs/08-backend-dashboard-create-ruc.md` | `backend` | PENDIENTE | `RucService.create_ruc_from_dashboard`, `POST /api/v1/rucs` (`201`/`409`/`422`) y pruebas unitarias |
+| 9 | `docs/handoffs/09-frontend-ui-create-ruc-modal.md` | `frontend-ui` | COMPLETADO | Botón `Registrar RUC`, modal `ruc_create_modal.html` (14 campos `RucCreateDTO` + vista previa JSON), `createRuc` en `api.js`/`mocks.js` y manejo `201`/`422`/`409` en `modal.js`/`dashboard.js` verificados |
+| 10 | `docs/handoffs/10-qa-auditor-create-ruc.md` | `qa-auditor` | PENDIENTE | Integración contra PostgreSQL real (`201`, `422`, `409`, invariante `audit_logs` y XSS) |
 
 ## Notas de Traspaso
-- Al finalizar los 7 hitos, exportar `docs/video-brief.md` para el proyecto independiente de video en Remotion.
+- Al finalizar los 10 hitos, exportar `docs/video-brief.md` para el proyecto independiente de video en Remotion.
