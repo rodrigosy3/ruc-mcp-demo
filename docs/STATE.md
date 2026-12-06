@@ -1,7 +1,7 @@
 # STATE.md — Estado Vivo del Proyecto (`ruc-mcp-demo`)
 
 ## Fase Actual
-- **Fase:** Implementación (Fase 2 de Arquitectura completada; contratos congelados).
+- **Fase:** Implementación completada (7/7 handoffs cerrados; listo para despliegue manual en Railway).
 - **Rama activa esperada:** `dev` (creada a partir del commit inicial en `main`).
 
 ## Decisiones Cerradas
@@ -19,7 +19,7 @@
 | 4 | `docs/handoffs/04-backend-mcp-y-ruc.md` | `backend` | COMPLETADO | Validador SUNAT Mod-11, RBAC doble capa (`tools/list` y `tools/call`), 5 tools MCP en `/mcp` (`mcp 2.3.0` Streamable HTTP stateless + Bearer JWT `401` RFC 9728), API lectura Dashboard (`/`, `/api/v1/rucs`, `/api/v1/audit-logs`), `/static` montado y `pytest` unitario (47/47) |
 | 5 | `docs/handoffs/05-frontend-ui-dashboard-y-login.md` | `frontend-ui` | COMPLETADO | Design Tokens en `AGENTS.md`, plantillas SSR Jinja2 (`base`, `dashboard` + 5 parciales, `oauth_login`), CSS nativo (`tokens.css`, `app.css`) y JS modular tipado (`api.js`, `dashboard.js`, `modal.js`, `mocks.js`) verificados |
 | 6 | `docs/handoffs/06-qa-auditor-verificacion.md` | `qa-auditor` | COMPLETADO | Auditoría Fase A + Compuerta AppSec Fase B **APROBADAS** contra PostgreSQL real (`tests/unit`: 49/49 PASS, `tests/integration`: 10/10 PASS, `alembic check` OK). Reporte persistido en `docs/handoffs/qa-ruc-mcp.md` (0 hallazgos bloqueantes; 1 Medio y 1 Bajo no bloqueantes documentados) |
-| 7 | `docs/handoffs/07-devops-despliegue-railway.md` | `devops` | PENDIENTE | Dockerfile, Railway y guía MCP Inspector/ChatGPT |
+| 7 | `docs/handoffs/07-devops-despliegue-railway.md` | `devops` | COMPLETADO | `Dockerfile` multi-stage + `non-root` (`uid=10001`) + `HEALTHCHECK`, `railway.toml` (`/health` + `ON_FAILURE`), `.github/workflows/ci.yml` y validación local `200 OK` contra PostgreSQL |
 
 ## Notas de Traspaso
 - Al finalizar los 7 hitos, exportar `docs/video-brief.md` para el proyecto independiente de video en Remotion.
