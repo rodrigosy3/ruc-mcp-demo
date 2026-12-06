@@ -26,3 +26,4 @@
 
 ## Notas de Traspaso
 - Al finalizar los 10 hitos, exportar `docs/video-brief.md` para el proyecto independiente de video en Remotion.
+- **Incidencia reportada a `backend` (desde pruebas en Railway con cliente MCP / DCR):** `POST /oauth/register` rechaza con `HTTP 400` (`invalid_client_metadata: Solo se admite grant_types=['authorization_code']`) cuando clientes MCP reales (como MCP Inspector / ChatGPT) envían `grant_types: ["authorization_code", "refresh_token"]` en `app/services/oauth_service.py` (líneas 121-127). Se solicita a `backend` revisar y admitir `refresh_token` dentro de `payload.grant_types` durante el registro DCR (manteniendo `authorization_code` como obligatorio y rechazando flujos inseguros como `implicit`/`password`) y revalidar `pytest`.
