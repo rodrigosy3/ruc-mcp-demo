@@ -15,7 +15,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | 1 | `docs/handoffs/01-devops-entorno-local.md` | `devops` | COMPLETADO | `docker-compose.yml`, `.dockerignore`, `.env.example` creados; `ruc-mcp-postgres` activo y `healthy` |
 | 2 | `docs/handoffs/02-backend-core-y-bd.md` | `backend` | COMPLETADO | `pyproject.toml` (Python 3.12, `mcp 2.3.0`, `pwdlib[argon2]`), ORM 5 tablas, Alembic `0001_initial_schema` (`alembic check` OK), seed idempotente, `/health` (`200`/`503`) y `pytest` unitario (6/6) |
-| 3 | `docs/handoffs/03-backend-oauth21.md` | `backend` | PENDIENTE | OAuth 2.1 (DCR, PKCE, JWT) |
+| 3 | `docs/handoffs/03-backend-oauth21.md` | `backend` | COMPLETADO | Metadatos `/.well-known/*`, DCR `/oauth/register` (anti-Open Redirect), `/oauth/authorize` (CSRF + fallback HTML), `/oauth/token` (PKCE `S256` single-use + JWT `HS256` 4h), `verify_bearer_token` y `pytest` unitario (23/23) |
 | 4 | `docs/handoffs/04-backend-mcp-y-ruc.md` | `backend` | PENDIENTE | Validador Mod-11, RBAC, 5 tools MCP y API lectura |
 | 5 | `docs/handoffs/05-frontend-ui-dashboard-y-login.md` | `frontend-ui` | PENDIENTE | Discovery UI/UX + Jinja2 Dashboard y Login OAuth |
 | 6 | `docs/handoffs/06-qa-auditor-verificacion.md` | `qa-auditor` | PENDIENTE | Integración OAuth/MCP/RBAC + compuerta AppSec |
