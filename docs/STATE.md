@@ -22,7 +22,7 @@
 | 7 | `docs/handoffs/07-devops-despliegue-railway.md` | `devops` | COMPLETADO | `Dockerfile` multi-stage + `non-root` (`uid=10001`) + `HEALTHCHECK`, `railway.toml` (`/health` + `ON_FAILURE`), `.github/workflows/ci.yml` y validación local `200 OK` contra PostgreSQL |
 | 8 | `docs/handoffs/08-backend-dashboard-create-ruc.md` | `backend` | COMPLETADO | `RucService.create_ruc_from_dashboard`, `POST /api/v1/rucs` (`201`/`409`/`422`), `jsonable_encoder` en `exceptions.py` y `pytest` unitario (59/59) + integración (10/10) |
 | 9 | `docs/handoffs/09-frontend-ui-create-ruc-modal.md` | `frontend-ui` | COMPLETADO | Botón `Registrar RUC`, modal `ruc_create_modal.html` (14 campos `RucCreateDTO` + vista previa JSON), `createRuc` en `api.js`/`mocks.js` y manejo `201`/`422`/`409` en `modal.js`/`dashboard.js` verificados |
-| 10 | `docs/handoffs/10-qa-auditor-create-ruc.md` | `qa-auditor` | PENDIENTE | Integración contra PostgreSQL real (`201`, `422`, `409`, invariante `audit_logs` y XSS) |
+| 10 | `docs/handoffs/10-qa-auditor-create-ruc.md` | `qa-auditor` | COMPLETADO | Integración contra PostgreSQL real **APROBADA** (`POST /api/v1/rucs`: `201`/`422`/`409`, invariante `audit_logs` ADR-004, SSR `ruc_create_modal.html` y XSS). Regresión completa: `tests/unit` (59/59 PASS) + `tests/integration` (12/12 PASS) |
 
 ## Notas de Traspaso
 - Al finalizar los 10 hitos, exportar `docs/video-brief.md` para el proyecto independiente de video en Remotion.
