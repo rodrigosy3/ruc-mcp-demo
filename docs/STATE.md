@@ -13,7 +13,7 @@
 ## Tablero de Tareas (Handoffs)
 | Orden | Archivo de Handoff | Rol | Estado | Notas |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | `docs/handoffs/01-devops-entorno-local.md` | `devops` | PENDIENTE | PostgreSQL local vía Docker Compose |
+| 1 | `docs/handoffs/01-devops-entorno-local.md` | `devops` | COMPLETADO | `docker-compose.yml`, `.dockerignore`, `.env.example` creados; `docker compose config` OK (pendiente Docker Desktop activo para `up -d`) |
 | 2 | `docs/handoffs/02-backend-core-y-bd.md` | `backend` | PENDIENTE | Core, ORM, Alembic, Seed y `/health` |
 | 3 | `docs/handoffs/03-backend-oauth21.md` | `backend` | PENDIENTE | OAuth 2.1 (DCR, PKCE, JWT) |
 | 4 | `docs/handoffs/04-backend-mcp-y-ruc.md` | `backend` | PENDIENTE | Validador Mod-11, RBAC, 5 tools MCP y API lectura |
