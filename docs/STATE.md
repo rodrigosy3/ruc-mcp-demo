@@ -26,3 +26,4 @@
 
 ## Notas de Traspaso
 - Al finalizar los 10 hitos, exportar `docs/video-brief.md` para el proyecto independiente de video en Remotion.
+- **Incidencia DCR resuelta por `backend`:** `POST /oauth/register` en `app/services/oauth_service.py` admite ahora `grant_types` con `["authorization_code", "refresh_token"]` para clientes MCP reales (MCP Inspector / ChatGPT), exigiendo `authorization_code` como obligatorio y rechazando flujos inseguros (`implicit`, `password`, `client_credentials`) con `400 invalid_client_metadata`; validado con `pytest` completo (`tests/unit`: 65/65, `tests/integration`: 12/12).

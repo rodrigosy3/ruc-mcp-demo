@@ -34,6 +34,7 @@ logger = logging.getLogger(__name__)
 
 _AUTH_CODE_TTL_MINUTES = 5
 _SUPPORTED_SCOPES = ["viewer", "operator", "admin"]
+_ALLOWED_DCR_GRANT_TYPES = frozenset({"authorization_code", "refresh_token"})
 
 
 class OAuthProtocolError(DomainError):
@@ -118,12 +119,13 @@ class OAuthService:
                     str(exc),
                 ) from exc
 
-        if "authorization_code" not in payload.grant_types or any(
-            grant != "authorization_code" for grant in payload.grant_types
+        grant_types = list(dict.fromkeys(payload.grant_types))
+        if "authorization_code" not in grant_types or any(
+            grant not in _ALLOWED_DCR_GRANT_TYPES for grant in grant_types
         ):
             raise OAuthProtocolError(
                 "invalid_client_metadata",
-                "Solo se admite grant_types=['authorization_code']",
+                "grant_types debe incluir 'authorization_code' y solo admite 'authorization_code' y 'refresh_token'",
             )
 
         if "code" not in payload.response_types or any(
@@ -144,7 +146,7 @@ class OAuthService:
             client_id=generate_client_id(),
             client_name=client_name,
             redirect_uris=validated_uris,
-            grant_types=["authorization_code"],
+            grant_types=grant_types,
         )
 
         try:

@@ -541,3 +541,71 @@ async def test_token_exchange_rejects_expired_code_and_rolls_back_on_commit_erro
             )
         )
     assert session.rollback.await_count >= 2
+
+
+@pytest.mark.asyncio
+async def test_dcr_accepts_authorization_code_with_refresh_token() -> None:
+    settings = _build_settings()
+    store = InMemoryOAuthStore()
+    service, _ = store.build_service(settings)
+    app = _build_oauth_app(service)
+
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app),
+        base_url="http://test",
+    ) as client:
+        resp = await client.post(
+            "/oauth/register",
+            json={
+                "client_name": "MCP Inspector",
+                "redirect_uris": ["http://localhost:6274/oauth/callback"],
+                "grant_types": ["authorization_code", "refresh_token", "refresh_token"],
+                "response_types": ["code"],
+                "token_endpoint_auth_method": "none",
+            },
+        )
+
+    assert resp.status_code == 201
+    body = resp.json()
+    assert body["client_id"].startswith("mcp_cli_")
+    assert body["grant_types"] == ["authorization_code", "refresh_token"]
+    assert store.clients[body["client_id"]].grant_types == ["authorization_code", "refresh_token"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "grant_types",
+    [
+        ["refresh_token"],
+        ["authorization_code", "implicit"],
+        ["authorization_code", "password"],
+        ["client_credentials"],
+        [],
+    ],
+)
+async def test_dcr_rejects_missing_auth_code_or_insecure_grant_types(
+    grant_types: list[str],
+) -> None:
+    settings = _build_settings()
+    store = InMemoryOAuthStore()
+    service, _ = store.build_service(settings)
+    app = _build_oauth_app(service)
+
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app),
+        base_url="http://test",
+    ) as client:
+        resp = await client.post(
+            "/oauth/register",
+            json={
+                "client_name": "Unsupported Client",
+                "redirect_uris": ["https://client.example.com/callback"],
+                "grant_types": grant_types,
+                "response_types": ["code"],
+                "token_endpoint_auth_method": "none",
+            },
+        )
+
+    assert resp.status_code == 400
+    assert resp.json()["error"] == "invalid_client_metadata"
+    assert store.clients == {}
