@@ -1,7 +1,7 @@
 # STATE.md — Estado Vivo del Proyecto (`ruc-mcp-demo`)
 
 ## Fase Actual
-- **Fase:** Implementación completada (10/10 handoffs cerrados; listo para despliegue manual en Railway).
+- **Fase:** Proyecto cerrado (10/10 handoffs implementados y verificados; documento puente `video-brief.md` exportado para Remotion).
 - **Rama activa esperada:** `dev` (creada a partir del commit inicial en `main`).
 
 ## Decisiones Cerradas
@@ -25,5 +25,5 @@
 | 10 | `docs/handoffs/10-qa-auditor-create-ruc.md` | `qa-auditor` | COMPLETADO | Integración contra PostgreSQL real **APROBADA** (`POST /api/v1/rucs`: `201`/`422`/`409`, invariante `audit_logs` ADR-004, SSR `ruc_create_modal.html` y XSS). Regresión completa: `tests/unit` (59/59 PASS) + `tests/integration` (12/12 PASS) |
 
 ## Notas de Traspaso
-- Al finalizar los 10 hitos, exportar `docs/video-brief.md` para el proyecto independiente de video en Remotion.
+- Traspaso completado: `video-brief.md` generado en la carpeta de descargas del usuario (`C:\Users\Usuario\Downloads\video-brief.md`) como guía puente para el proyecto independiente de video en Remotion.
 - **Incidencia DCR resuelta por `backend`:** `POST /oauth/register` en `app/services/oauth_service.py` admite ahora `grant_types` con `["authorization_code", "refresh_token"]` para clientes MCP reales (MCP Inspector / ChatGPT), exigiendo `authorization_code` como obligatorio y rechazando flujos inseguros (`implicit`, `password`, `client_credentials`) con `400 invalid_client_metadata`; validado con `pytest` completo (`tests/unit`: 65/65, `tests/integration`: 12/12).
