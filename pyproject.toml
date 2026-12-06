@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=75.0.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ruc-mcp-demo"
+version = "0.1.0"
+description = "Remote MCP server demo with OAuth 2.1, RBAC, SUNAT RUC validation, audit logs, and read-only SSR dashboard"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.165.2,<1.0.0",
+    "uvicorn[standard]>=0.55.0,<1.0.0",
+    "mcp>=2.3.0,<3.0.0",
+    "sqlalchemy[asyncio]>=2.0.0,<2.2.0",
+    "asyncpg>=0.32.0,<1.0.0",
+    "alembic>=1.20.1,<2.0.0",
+    "pydantic>=2.14.4,<3.0.0",
+    "pydantic-settings>=2.16.4,<3.0.0",
+    "PyJWT>=2.15.1,<3.0.0",
+    "pwdlib[argon2]>=0.4.2,<1.0.0",
+    "Jinja2>=3.1.6,<4.0.0",
+    "python-multipart>=0.0.34,<1.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=9.2.0,<10.0.0",
+    "pytest-asyncio>=1.5.0,<2.0.0",
+    "httpx>=0.29.0,<1.0.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.fastapi]
+entrypoint = "app.main:app"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = ["."]

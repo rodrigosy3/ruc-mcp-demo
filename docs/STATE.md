@@ -13,8 +13,8 @@
 ## Tablero de Tareas (Handoffs)
 | Orden | Archivo de Handoff | Rol | Estado | Notas |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | `docs/handoffs/01-devops-entorno-local.md` | `devops` | COMPLETADO | `docker-compose.yml`, `.dockerignore`, `.env.example` creados; `docker compose config` OK (pendiente Docker Desktop activo para `up -d`) |
-| 2 | `docs/handoffs/02-backend-core-y-bd.md` | `backend` | PENDIENTE | Core, ORM, Alembic, Seed y `/health` |
+| 1 | `docs/handoffs/01-devops-entorno-local.md` | `devops` | COMPLETADO | `docker-compose.yml`, `.dockerignore`, `.env.example` creados; `ruc-mcp-postgres` activo y `healthy` |
+| 2 | `docs/handoffs/02-backend-core-y-bd.md` | `backend` | COMPLETADO | `pyproject.toml` (Python 3.12, `mcp 2.3.0`, `pwdlib[argon2]`), ORM 5 tablas, Alembic `0001_initial_schema` (`alembic check` OK), seed idempotente, `/health` (`200`/`503`) y `pytest` unitario (6/6) |
 | 3 | `docs/handoffs/03-backend-oauth21.md` | `backend` | PENDIENTE | OAuth 2.1 (DCR, PKCE, JWT) |
 | 4 | `docs/handoffs/04-backend-mcp-y-ruc.md` | `backend` | PENDIENTE | Validador Mod-11, RBAC, 5 tools MCP y API lectura |
 | 5 | `docs/handoffs/05-frontend-ui-dashboard-y-login.md` | `frontend-ui` | PENDIENTE | Discovery UI/UX + Jinja2 Dashboard y Login OAuth |
