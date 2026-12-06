@@ -1,0 +1,273 @@
+<div id="ruc-create-modal-backdrop" class="modal-backdrop" hidden>
+  <div
+    id="ruc-create-modal-dialog"
+    class="modal-dialog modal-dialog--wide"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="ruc-create-modal-title"
+    aria-describedby="ruc-create-modal-subtitle"
+    tabindex="-1"
+  >
+    <div class="modal-header">
+      <div class="modal-header__titles">
+        <h2 id="ruc-create-modal-title" class="modal-title">Registrar contribuyente RUC</h2>
+        <p id="ruc-create-modal-subtitle" class="modal-subtitle">
+          POST /api/v1/rucs · Esquema RucCreateDTO (14 campos)
+        </p>
+      </div>
+      <button
+        type="button"
+        id="ruc-create-close-btn"
+        class="btn btn--compact btn--ghost"
+        aria-label="Cerrar formulario de registro"
+      >
+        Cerrar
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div id="ruc-create-error-banner" class="modal-alert" role="alert" hidden>
+        <p id="ruc-create-error-title" class="modal-alert__title"></p>
+        <ul id="ruc-create-error-list" class="modal-alert__list" hidden></ul>
+      </div>
+
+      <form id="ruc-create-form" class="create-form" novalidate>
+        <!-- Section 1: 5 Mandatory Fields -->
+        <fieldset class="form-section">
+          <legend class="form-section__legend">Datos obligatorios</legend>
+
+          <div class="form-grid">
+            <div class="field-group">
+              <div class="field-label-row">
+                <label for="create-ruc" class="field-label">Número RUC</label>
+                <span class="required-tag">Obligatorio</span>
+              </div>
+              <input
+                id="create-ruc"
+                name="ruc"
+                type="text"
+                class="field-input mono"
+                maxlength="11"
+                inputmode="numeric"
+                pattern="\d{11}"
+                placeholder="20601820111"
+                autocomplete="off"
+                required
+              >
+              <span class="field-hint">
+                11 dígitos · Prefijos válidos: 10, 15, 17 o 20 · Validación módulo 11 SUNAT.
+              </span>
+            </div>
+
+            <div class="field-group">
+              <div class="field-label-row">
+                <label for="create-taxpayer-type" class="field-label">Tipo de contribuyente</label>
+                <span class="required-tag">Obligatorio</span>
+              </div>
+              <input
+                id="create-taxpayer-type"
+                name="taxpayer_type"
+                type="text"
+                class="field-input"
+                maxlength="100"
+                list="taxpayer-type-suggestions"
+                placeholder="SOCIEDAD ANONIMA CERRADA"
+                required
+              >
+              <datalist id="taxpayer-type-suggestions">
+                <option value="SOCIEDAD ANONIMA CERRADA"></option>
+                <option value="SOCIEDAD ANONIMA"></option>
+                <option value="EMPRESA INDIVIDUAL DE RESP. LTDA"></option>
+                <option value="E.I.R.L."></option>
+                <option value="S.A.C."></option>
+                <option value="SOCIEDAD COMERCIAL DE RESP. LTDA"></option>
+                <option value="PERSONA NATURAL CON NEGOCIO"></option>
+                <option value="PERSONA NATURAL SIN NEGOCIO"></option>
+              </datalist>
+            </div>
+
+            <div class="field-group field-col--full">
+              <div class="field-label-row">
+                <label for="create-business-name" class="field-label">Razón social</label>
+                <span class="required-tag">Obligatorio</span>
+              </div>
+              <input
+                id="create-business-name"
+                name="business_name"
+                type="text"
+                class="field-input"
+                maxlength="255"
+                placeholder="EMPRESA DEMO TECNOLOGIA S.A.C."
+                required
+              >
+            </div>
+
+            <div class="field-group">
+              <div class="field-label-row">
+                <label for="create-status" class="field-label">Estado SUNAT</label>
+                <span class="required-tag">Obligatorio</span>
+              </div>
+              <select id="create-status" name="status" class="field-select" required>
+                <option value="ACTIVO">ACTIVO</option>
+                <option value="SUSPENSION TEMPORAL">SUSPENSION TEMPORAL</option>
+                <option value="BAJA DE OFICIO">BAJA DE OFICIO</option>
+                <option value="BAJA DEFINITIVA">BAJA DEFINITIVA</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <div class="field-label-row">
+                <label for="create-condition" class="field-label">Condición domiciliaria</label>
+                <span class="required-tag">Obligatorio</span>
+              </div>
+              <select id="create-condition" name="condition" class="field-select" required>
+                <option value="HABIDO">HABIDO</option>
+                <option value="NO HABIDO">NO HABIDO</option>
+                <option value="PENDIENTE">PENDIENTE</option>
+              </select>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Section 2: 9 Optional Fields -->
+        <fieldset class="form-section">
+          <legend class="form-section__legend">Datos opcionales y JSONB</legend>
+
+          <div class="form-grid">
+            <div class="field-group">
+              <label for="create-trade-name" class="field-label">Nombre comercial</label>
+              <input
+                id="create-trade-name"
+                name="trade_name"
+                type="text"
+                class="field-input"
+                maxlength="255"
+                placeholder="Opcional"
+              >
+            </div>
+
+            <div class="field-group">
+              <label for="create-start-date" class="field-label">Fecha de inicio</label>
+              <input
+                id="create-start-date"
+                name="start_date"
+                type="date"
+                class="field-input mono"
+              >
+            </div>
+
+            <div class="field-group field-col--full">
+              <label for="create-fiscal-address" class="field-label">Domicilio fiscal</label>
+              <input
+                id="create-fiscal-address"
+                name="fiscal_address"
+                type="text"
+                class="field-input"
+                placeholder="AV. JAVIER PRADO ESTE NRO. 420"
+              >
+            </div>
+
+            <div class="field-group">
+              <label for="create-department" class="field-label">Departamento</label>
+              <input
+                id="create-department"
+                name="department"
+                type="text"
+                class="field-input"
+                maxlength="100"
+                placeholder="Lima"
+              >
+            </div>
+
+            <div class="field-group">
+              <label for="create-province" class="field-label">Provincia</label>
+              <input
+                id="create-province"
+                name="province"
+                type="text"
+                class="field-input"
+                maxlength="100"
+                placeholder="Lima"
+              >
+            </div>
+
+            <div class="field-group">
+              <label for="create-district" class="field-label">Distrito</label>
+              <input
+                id="create-district"
+                name="district"
+                type="text"
+                class="field-input"
+                maxlength="100"
+                placeholder="San Isidro"
+              >
+            </div>
+
+            <div class="field-group">
+              <label for="create-economic-activity" class="field-label">Actividad económica</label>
+              <input
+                id="create-economic-activity"
+                name="economic_activity"
+                type="text"
+                class="field-input"
+                placeholder="CIIU 6201 - Programación informática"
+              >
+            </div>
+
+            <div class="field-group field-col--full">
+              <label for="create-source-notes" class="field-label">Notas de origen (source_notes)</label>
+              <textarea
+                id="create-source-notes"
+                name="source_notes"
+                class="field-textarea"
+                rows="2"
+                placeholder="Observaciones o fuente de registro manual"
+              ></textarea>
+            </div>
+
+            <div class="field-group field-col--full">
+              <label for="create-extra-data" class="field-label">Metadatos extendidos (extra_data JSONB)</label>
+              <textarea
+                id="create-extra-data"
+                name="extra_data"
+                class="field-textarea mono"
+                rows="4"
+                spellcheck="false"
+              >{}</textarea>
+              <span class="field-hint">
+                Objeto JSON válido. Ejemplo: <code>{"billing_system": "ELECTRONICO_SEE", "regimen": "GENERAL"}</code>
+              </span>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Section 3: Collapsible Payload Structure Preview -->
+        <details id="ruc-create-schema-details" class="schema-details">
+          <summary class="schema-details__summary">
+            Vista previa de estructura JSON (RucCreateDTO)
+          </summary>
+          <div class="schema-details__body">
+            <pre id="ruc-create-payload-preview" class="json-pre" tabindex="0">{}</pre>
+          </div>
+        </details>
+      </form>
+    </div>
+
+    <div class="modal-footer">
+      <span class="audit-stamp">Alta manual sin escritura en audit_logs (ADR-004)</span>
+      <div class="modal-footer__actions">
+        <button type="button" id="ruc-create-cancel-btn" class="btn btn--ghost">
+          Cancelar
+        </button>
+        <button
+          type="submit"
+          form="ruc-create-form"
+          id="ruc-create-submit-btn"
+          class="btn btn--primary"
+        >
+          Guardar RUC
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

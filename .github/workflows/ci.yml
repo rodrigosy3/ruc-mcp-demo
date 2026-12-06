@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main, dev]
+  push:
+    branches: [dev, "feature/**", "fix/**", "refactor/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  verify-and-test:
+    name: Migrations & Test Suite (Unit + Integration)
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: ruc_mcp
+          POSTGRES_PASSWORD: ci_${{ github.run_id }}_ephemeral
+          POSTGRES_DB: ruc_mcp_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U ruc_mcp -d ruc_mcp_ci"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install project and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Generate ephemeral runtime variables for CI
+        run: |
+          python - <<'PY' >> "$GITHUB_ENV"
+          import os, secrets
+          db_pwd = f"ci_{os.environ['GITHUB_RUN_ID']}_ephemeral"
+          print("APP_ENV=test")
+          print("BASE_URL=http://localhost:8000")
+          print("PORT=8000")
+          print("POSTGRES_USER=ruc_mcp")
+          print(f"POSTGRES_PASSWORD={db_pwd}")
+          print("POSTGRES_DB=ruc_mcp_ci")
+          print(f"DATABASE_URL=postgresql+asyncpg://ruc_mcp:{db_pwd}@localhost:5432/ruc_mcp_ci")
+          print(f"JWT_SECRET_KEY={secrets.token_urlsafe(48)}")
+          print("JWT_ALGORITHM=HS256")
+          print("JWT_EXPIRE_MINUTES=240")
+          print(f"SEED_VIEWER_PASSWORD={secrets.token_urlsafe(24)}")
+          print(f"SEED_OPERATOR_PASSWORD={secrets.token_urlsafe(24)}")
+          print(f"SEED_ADMIN_PASSWORD={secrets.token_urlsafe(24)}")
+          PY
+
+      - name: Run Alembic migrations and drift check
+        run: |
+          alembic upgrade head
+          alembic check
+
+      - name: Run unit tests
+        run: pytest tests/unit -v
+
+      - name: Run integration and AppSec tests
+        run: pytest tests/integration -v
+
+  docker-package:
+    name: Validate Compose & Production Docker Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate docker-compose.yml syntax
+        run: docker compose config --quiet
+
+      - name: Build multi-stage production image
+        run: docker build --tag ruc-mcp-demo:ci .

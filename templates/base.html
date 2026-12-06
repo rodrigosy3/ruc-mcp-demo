@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}RUC MCP — Consola de Auditoría{% endblock %}</title>
+    <link rel="stylesheet" href="/static/css/tokens.css">
+    <link rel="stylesheet" href="/static/css/app.css">
+  </head>
+  <body data-use-mocks="{% block use_mocks %}false{% endblock %}">
+    <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
+
+    <div id="runtime-error-banner" class="runtime-banner" role="alert" hidden>
+      <div class="runtime-banner__inner">
+        <span id="runtime-error-text">Se produjo un error inesperado en la interfaz.</span>
+        <button type="button" id="runtime-error-dismiss" class="btn btn--compact btn--ghost">
+          Cerrar aviso
+        </button>
+      </div>
+    </div>
+
+    {% block header %}{% endblock %}
+
+    <main id="main-content" class="{% block main_class %}app-main{% endblock %}">
+      {% block content %}{% endblock %}
+    </main>
+
+    {% block overlays %}{% endblock %}
+    {% block scripts %}{% endblock %}
+  </body>
+</html>

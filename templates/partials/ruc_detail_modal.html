@@ -1,0 +1,74 @@
+<div id="ruc-modal-backdrop" class="modal-backdrop" hidden>
+  <div
+    id="ruc-modal-dialog"
+    class="modal-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="ruc-modal-title"
+    aria-describedby="ruc-modal-subtitle"
+    tabindex="-1"
+  >
+    <div class="modal-header">
+      <div class="modal-header__titles">
+        <h2 id="ruc-modal-title" class="modal-title">Ficha de contribuyente</h2>
+        <p id="ruc-modal-subtitle" class="modal-subtitle">RUC —</p>
+      </div>
+      <button
+        type="button"
+        id="ruc-modal-close-btn"
+        class="btn btn--compact btn--ghost"
+        aria-label="Cerrar ventana de detalle"
+      >
+        Cerrar
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <!-- Modal Loading State -->
+      <div id="ruc-modal-loading" class="skeleton-list" role="status" aria-live="polite">
+        <span class="sr-only">Consultando ficha completa del RUC...</span>
+        <div class="skeleton-row"></div>
+        <div class="skeleton-row"></div>
+        <div class="skeleton-row"></div>
+      </div>
+
+      <!-- Modal Error State -->
+      <div id="ruc-modal-error" class="state-panel state-panel--error" role="alert" hidden>
+        <h3 class="state-panel__title">No se pudo obtener el detalle del RUC</h3>
+        <p id="ruc-modal-error-msg" class="state-panel__desc">
+          El registro no está disponible temporalmente o fue eliminado.
+        </p>
+        <button type="button" id="ruc-modal-retry-btn" class="btn">
+          Reintentar
+        </button>
+      </div>
+
+      <!-- Modal Success Content -->
+      <div id="ruc-modal-content" class="modal-sections" hidden>
+        <dl id="ruc-detail-grid" class="detail-grid"></dl>
+
+        <div class="detail-item">
+          <span class="detail-term">Notas de origen (source_notes)</span>
+          <div id="ruc-detail-notes" class="notes-box">—</div>
+        </div>
+
+        <div class="json-section">
+          <div class="json-toolbar">
+            <span class="detail-term">Metadatos extendidos (extra_data JSONB)</span>
+            <button type="button" id="copy-json-btn" class="btn btn--compact">
+              Copiar JSON
+            </button>
+          </div>
+          <pre id="ruc-detail-json" class="json-pre" tabindex="0">{}</pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <span id="ruc-detail-attribution" class="audit-stamp">—</span>
+      <button type="button" id="ruc-modal-footer-close-btn" class="btn">
+        Cerrar
+      </button>
+    </div>
+  </div>
+</div>
