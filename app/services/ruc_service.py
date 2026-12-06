@@ -3,9 +3,10 @@ import logging
 from typing import Any
 
 from sqlalchemy import inspect as sa_inspect
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import ForbiddenError, NotFoundError, ValidationError
+from app.core.exceptions import ConflictError, ForbiddenError, NotFoundError, ValidationError
 from app.core.security import AuthenticatedUser
 from app.db.models import Ruc
 from app.mcp.rbac import is_tool_allowed
@@ -29,6 +30,9 @@ _DUPLICATE_AUDIT_DETAIL = (
 _DUPLICATE_RESPONSE_MESSAGE = (
     "El RUC ya existe en la base de datos. Muestra los datos actuales al usuario "
     "y solicita confirmación explícita antes de usar update_ruc."
+)
+_DASHBOARD_DUPLICATE_MESSAGE = (
+    "El RUC ya existe en la base de datos. No se permite sobrescribir desde el alta manual."
 )
 
 
@@ -124,6 +128,57 @@ class RucService:
         record = await self._ruc_repo.get_by_ruc(ruc.strip())
         if record is None:
             raise NotFoundError("RUC no encontrado")
+        return _to_detail_dto(record)
+
+    async def create_ruc_from_dashboard(self, payload: RucCreateDTO) -> RucDetailDTO:
+        """Create a RUC manually from the demo dashboard without auth or audit_logs."""
+        existing = await self._ruc_repo.get_by_ruc(payload.ruc)
+        if existing is not None:
+            raise ConflictError(
+                _DASHBOARD_DUPLICATE_MESSAGE,
+                details={"existing_record": _to_detail_dto(existing).model_dump(mode="json")},
+            )
+
+        now = datetime.now(timezone.utc)
+        record = Ruc(
+            ruc=payload.ruc,
+            business_name=payload.business_name,
+            trade_name=payload.trade_name,
+            taxpayer_type=payload.taxpayer_type,
+            status=payload.status,
+            condition=payload.condition,
+            start_date=payload.start_date,
+            fiscal_address=payload.fiscal_address,
+            department=payload.department,
+            province=payload.province,
+            district=payload.district,
+            economic_activity=payload.economic_activity,
+            source_notes=payload.source_notes,
+            extra_data=dict(payload.extra_data),
+            created_by=None,
+            updated_by=None,
+            created_at=now,
+            updated_at=now,
+        )
+
+        try:
+            await self._ruc_repo.create(record)
+            await self._session.commit()
+        except IntegrityError as exc:
+            await self._session.rollback()
+            logger.warning("Duplicate RUC race detected during dashboard create for %s", payload.ruc)
+            existing_after_race = await self._ruc_repo.get_by_ruc(payload.ruc)
+            details = (
+                {"existing_record": _to_detail_dto(existing_after_race).model_dump(mode="json")}
+                if existing_after_race is not None
+                else None
+            )
+            raise ConflictError(_DASHBOARD_DUPLICATE_MESSAGE, details=details) from exc
+        except Exception:
+            await self._session.rollback()
+            logger.exception("Failed to create RUC %s from dashboard", payload.ruc)
+            raise
+
         return _to_detail_dto(record)
 
     # === RBAC Layer 2 Guard + Audit Helper ===

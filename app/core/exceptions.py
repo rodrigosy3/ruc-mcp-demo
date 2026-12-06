@@ -2,6 +2,7 @@ import logging
 from typing import Any
 
 from fastapi import FastAPI, Request, status
+from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
@@ -97,18 +98,19 @@ def register_exception_handlers(app: FastAPI) -> None:
         request: Request,
         exc: RequestValidationError,
     ) -> JSONResponse:
+        serialized_errors = jsonable_encoder(exc.errors())
         logger.warning(
             "Request validation error on %s %s: %s",
             request.method,
             request.url.path,
-            exc.errors(),
+            serialized_errors,
         )
         return JSONResponse(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             content={
                 "error": "validation_error",
                 "message": "Invalid request parameters",
-                "details": exc.errors(),
+                "details": serialized_errors,
             },
         )
 

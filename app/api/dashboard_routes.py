@@ -1,13 +1,13 @@
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, Request, Response
+from fastapi import APIRouter, Depends, Query, Request, Response, status as http_status
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
 from app.db.session import DbSessionDep
 from app.schemas.audit import AuditLogListResponse
-from app.schemas.ruc import RucDetailDTO, RucListResponse
+from app.schemas.ruc import RucCreateDTO, RucDetailDTO, RucListResponse
 from app.services.audit_service import AuditService
 from app.services.ruc_service import RucService
 
@@ -17,7 +17,7 @@ _TEMPLATES_DIR = Path(__file__).resolve().parents[2] / "templates"
 
 
 def get_ruc_service(session: DbSessionDep) -> RucService:
-    """Provide request-scoped RucService for read-only dashboard queries."""
+    """Provide request-scoped RucService for dashboard queries and manual RUC creation."""
     return RucService(session)
 
 
@@ -71,6 +71,18 @@ async def list_rucs(
         limit=limit,
         offset=offset,
     )
+
+
+@router.post(
+    "/api/v1/rucs",
+    status_code=http_status.HTTP_201_CREATED,
+)
+async def create_ruc(
+    payload: RucCreateDTO,
+    ruc_service: RucServiceDep,
+) -> RucDetailDTO:
+    """Register a new RUC manually from the dashboard without login or audit_logs."""
+    return await ruc_service.create_ruc_from_dashboard(payload)
 
 
 @router.get("/api/v1/rucs/{ruc}")
