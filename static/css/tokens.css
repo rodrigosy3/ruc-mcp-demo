@@ -1,0 +1,81 @@
+/* Design tokens: Institutional Graphite Slate (Soft Dark, WCAG AA >= 4.5:1) */
+:root {
+  color-scheme: dark;
+
+  /* Surface hierarchy */
+  --bg-canvas: #111418;
+  --bg-subtle: #14181e;
+  --bg-surface: #171b21;
+  --bg-elevated: #1e242c;
+  --bg-row-hover: #1b2028;
+  --bg-backdrop: rgba(9, 12, 16, 0.76);
+
+  /* Structural borders */
+  --border-subtle: #262c36;
+  --border-strong: #343d4b;
+
+  /* Text hierarchy */
+  --text-primary: #e6edf3;
+  --text-secondary: #9ba7b4;
+  --text-muted: #768390;
+
+  /* Interactive accent */
+  --accent-primary: #4c8dff;
+  --accent-hover: #6ca1ff;
+  --accent-surface: rgba(76, 141, 255, 0.12);
+  --accent-border: rgba(76, 141, 255, 0.38);
+  --focus-ring: rgba(76, 141, 255, 0.45);
+
+  /* Semantic state: Positive (ACTIVO, HABIDO, ALLOWED, health ok) */
+  --state-ok-fg: #56d364;
+  --state-ok-bg: rgba(46, 160, 67, 0.12);
+  --state-ok-border: rgba(46, 160, 67, 0.35);
+
+  /* Semantic state: Denied / Inactive (DENIED, BAJA, health degraded) */
+  --state-danger-fg: #ff7b72;
+  --state-danger-bg: rgba(248, 81, 73, 0.12);
+  --state-danger-border: rgba(248, 81, 73, 0.35);
+
+  /* Semantic state: Warning / Operational error (ERROR, SUSPENSION, NO HABIDO) */
+  --state-warn-fg: #e3b341;
+  --state-warn-bg: rgba(210, 153, 34, 0.12);
+  --state-warn-border: rgba(210, 153, 34, 0.35);
+
+  /* Semantic state: Neutral / Role tags */
+  --state-neutral-fg: #9ba7b4;
+  --state-neutral-bg: rgba(155, 167, 180, 0.1);
+  --state-neutral-border: rgba(155, 167, 180, 0.26);
+
+  --role-operator-fg: #79c0ff;
+  --role-operator-bg: rgba(121, 192, 255, 0.12);
+  --role-operator-border: rgba(121, 192, 255, 0.32);
+
+  /* Typography */
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", Inter, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", "JetBrains Mono", Consolas, ui-monospace, monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+
+  /* 4px base spacing scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  /* Strict B2B border radii */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+
+  /* Layout metrics */
+  --container-max: 1280px;
+  --row-min-height: 2.375rem;
+  --transition-fast: 140ms ease;
+}

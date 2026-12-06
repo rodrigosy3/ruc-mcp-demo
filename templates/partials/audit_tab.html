@@ -1,0 +1,83 @@
+<section
+  id="panel-audit"
+  role="tabpanel"
+  aria-labelledby="tab-audit"
+  class="panel-surface"
+  hidden
+>
+  <form id="audit-filter-form" class="filter-bar" novalidate>
+    <div class="filter-controls">
+      <div class="field-group">
+        <label for="audit-role-select" class="field-label">Rol de cuenta</label>
+        <select id="audit-role-select" name="role" class="field-select">
+          <option value="">Todos los roles</option>
+          <option value="viewer">viewer</option>
+          <option value="operator">operator</option>
+          <option value="admin">admin</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="audit-decision-select" class="field-label">Decisión</label>
+        <select id="audit-decision-select" name="decision" class="field-select">
+          <option value="">Todas las decisiones</option>
+          <option value="ALLOWED">ALLOWED</option>
+          <option value="DENIED">DENIED</option>
+          <option value="ERROR">ERROR</option>
+        </select>
+      </div>
+    </div>
+
+    <span id="audit-results-summary" class="filter-summary" aria-live="polite">
+      Cargando auditoría...
+    </span>
+  </form>
+
+  <!-- State 1: Loading -->
+  <div id="audit-loading-state" class="skeleton-list" role="status" aria-live="polite">
+    <span class="sr-only">Cargando bitácora de auditoría MCP...</span>
+    <div class="skeleton-row"></div>
+    <div class="skeleton-row"></div>
+    <div class="skeleton-row"></div>
+    <div class="skeleton-row"></div>
+  </div>
+
+  <!-- State 2: Empty -->
+  <div id="audit-empty-state" class="state-panel" hidden>
+    <h2 class="state-panel__title">Sin eventos de auditoría</h2>
+    <p id="audit-empty-desc" class="state-panel__desc">
+      Aún no existen invocaciones registradas para los filtros seleccionados.
+    </p>
+    <button type="button" id="audit-clear-filters-btn" class="btn">
+      Limpiar filtros
+    </button>
+  </div>
+
+  <!-- State 3: Error -->
+  <div id="audit-error-state" class="state-panel state-panel--error" role="alert" hidden>
+    <h2 class="state-panel__title">No se pudo cargar la bitácora MCP</h2>
+    <p id="audit-error-message" class="state-panel__desc">
+      Verifica la conexión con el servidor e intenta nuevamente.
+    </p>
+    <button type="button" id="audit-retry-btn" class="btn">
+      Reintentar
+    </button>
+  </div>
+
+  <!-- State 4: Success -->
+  <div id="audit-table-wrapper" class="table-scroll" hidden>
+    <table class="data-table" aria-label="Bitácora cronológica de auditoría MCP">
+      <thead>
+        <tr>
+          <th scope="col">Fecha</th>
+          <th scope="col">Usuario / Rol</th>
+          <th scope="col">Herramienta</th>
+          <th scope="col">RUC</th>
+          <th scope="col">Decisión</th>
+          <th scope="col">Detalle</th>
+        </tr>
+      </thead>
+      <tbody id="audit-table-body"></tbody>
+    </table>
+  </div>
+</section>

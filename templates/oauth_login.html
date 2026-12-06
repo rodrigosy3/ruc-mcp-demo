@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Autorizar acceso MCP — RUC SUNAT{% endblock %}
+
+{% block header %}
+  <header class="app-header">
+    <div class="app-header__inner">
+      <div class="brand-group">
+        <span class="brand-title">Servidor MCP — Padrón RUC SUNAT</span>
+        <span class="brand-scope">OAuth 2.1 + PKCE</span>
+      </div>
+    </div>
+  </header>
+{% endblock %}
+
+{% block main_class %}auth-main{% endblock %}
+
+{% block content %}
+  <section class="auth-card" aria-labelledby="oauth-heading">
+    <div class="auth-card__header">
+      <span class="auth-protocol">Conector /mcp</span>
+      <h1 id="oauth-heading" class="auth-title">Autorización de aplicación</h1>
+      <div class="auth-client-box">
+        Cliente solicitante:
+        <span class="auth-client-name">{{ client_name or "Cliente MCP registrado" }}</span>
+      </div>
+    </div>
+
+    <div class="auth-card__body">
+      <p class="auth-notice">
+        Inicia sesión para vincular este cliente al servidor MCP. Las herramientas habilitadas dependerán estrictamente del rol asignado a tu cuenta.
+      </p>
+
+      {% if error_message %}
+        <div class="auth-alert" role="alert">
+          {{ error_message }}
+        </div>
+      {% endif %}
+
+      <form id="oauth-authorize-form" class="auth-form" method="post" action="/oauth/authorize">
+        <input type="hidden" name="client_id" value="{{ client_id or '' }}">
+        <input type="hidden" name="redirect_uri" value="{{ redirect_uri or '' }}">
+        <input type="hidden" name="code_challenge" value="{{ code_challenge or '' }}">
+        <input type="hidden" name="code_challenge_method" value="{{ code_challenge_method or 'S256' }}">
+        <input type="hidden" name="state" value="{{ state or '' }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token or '' }}">
+
+        <div class="field-group">
+          <label for="username" class="field-label">Usuario</label>
+          <input
+            id="username"
+            name="username"
+            type="text"
+            class="field-input"
+            required
+            autocomplete="username"
+            autofocus
+          >
+        </div>
+
+        <div class="field-group">
+          <label for="password" class="field-label">Contraseña</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            class="field-input"
+            required
+            autocomplete="current-password"
+          >
+        </div>
+
+        <button type="submit" id="oauth-submit-btn" class="btn btn--primary auth-submit">
+          Autorizar acceso
+        </button>
+      </form>
+    </div>
+
+    <div class="auth-card__footer">
+      <p class="auth-footer-label">Roles de demostración configurados (RBAC):</p>
+      <ul class="auth-roles-list" aria-label="Roles disponibles">
+        <li><span class="badge">viewer (lectura)</span></li>
+        <li><span class="badge badge--operator">operator (escritura)</span></li>
+        <li><span class="badge badge--admin">admin (control total)</span></li>
+      </ul>
+    </div>
+  </section>
+{% endblock %}

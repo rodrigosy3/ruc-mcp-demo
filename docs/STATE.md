@@ -17,7 +17,7 @@
 | 2 | `docs/handoffs/02-backend-core-y-bd.md` | `backend` | COMPLETADO | `pyproject.toml` (Python 3.12, `mcp 2.3.0`, `pwdlib[argon2]`), ORM 5 tablas, Alembic `0001_initial_schema` (`alembic check` OK), seed idempotente, `/health` (`200`/`503`) y `pytest` unitario (6/6) |
 | 3 | `docs/handoffs/03-backend-oauth21.md` | `backend` | COMPLETADO | Metadatos `/.well-known/*`, DCR `/oauth/register` (anti-Open Redirect), `/oauth/authorize` (CSRF + fallback HTML), `/oauth/token` (PKCE `S256` single-use + JWT `HS256` 4h), `verify_bearer_token` y `pytest` unitario (23/23) |
 | 4 | `docs/handoffs/04-backend-mcp-y-ruc.md` | `backend` | COMPLETADO | Validador SUNAT Mod-11, RBAC doble capa (`tools/list` y `tools/call`), 5 tools MCP en `/mcp` (`mcp 2.3.0` Streamable HTTP stateless + Bearer JWT `401` RFC 9728), API lectura Dashboard (`/`, `/api/v1/rucs`, `/api/v1/audit-logs`), `/static` montado y `pytest` unitario (47/47) |
-| 5 | `docs/handoffs/05-frontend-ui-dashboard-y-login.md` | `frontend-ui` | PENDIENTE | Discovery UI/UX + Jinja2 Dashboard y Login OAuth |
+| 5 | `docs/handoffs/05-frontend-ui-dashboard-y-login.md` | `frontend-ui` | COMPLETADO | Design Tokens en `AGENTS.md`, plantillas SSR Jinja2 (`base`, `dashboard` + 5 parciales, `oauth_login`), CSS nativo (`tokens.css`, `app.css`) y JS modular tipado (`api.js`, `dashboard.js`, `modal.js`, `mocks.js`) verificados |
 | 6 | `docs/handoffs/06-qa-auditor-verificacion.md` | `qa-auditor` | PENDIENTE | Integración OAuth/MCP/RBAC + compuerta AppSec |
 | 7 | `docs/handoffs/07-devops-despliegue-railway.md` | `devops` | PENDIENTE | Dockerfile, Railway y guía MCP Inspector/ChatGPT |
 

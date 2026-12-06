@@ -1,0 +1,87 @@
+<section
+  id="panel-rucs"
+  role="tabpanel"
+  aria-labelledby="tab-rucs"
+  class="panel-surface"
+>
+  <form id="ruc-filter-form" class="filter-bar" role="search" novalidate>
+    <div class="filter-controls">
+      <div class="field-group field-group--search">
+        <label for="ruc-search-input" class="field-label">Buscar contribuyente</label>
+        <input
+          id="ruc-search-input"
+          name="q"
+          type="search"
+          class="field-input"
+          placeholder="RUC de 11 dígitos, razón social o nombre comercial"
+          autocomplete="off"
+        >
+      </div>
+
+      <div class="field-group">
+        <label for="ruc-status-select" class="field-label">Estado SUNAT</label>
+        <select id="ruc-status-select" name="status" class="field-select">
+          <option value="">Todos los estados</option>
+          <option value="ACTIVO">ACTIVO</option>
+          <option value="SUSPENSION TEMPORAL">SUSPENSION TEMPORAL</option>
+          <option value="BAJA DE OFICIO">BAJA DE OFICIO</option>
+          <option value="BAJA DEFINITIVA">BAJA DEFINITIVA</option>
+        </select>
+      </div>
+    </div>
+
+    <span id="ruc-results-summary" class="filter-summary" aria-live="polite">
+      Cargando directorio...
+    </span>
+  </form>
+
+  <!-- State 1: Loading -->
+  <div id="ruc-loading-state" class="skeleton-list" role="status" aria-live="polite">
+    <span class="sr-only">Cargando registros RUC...</span>
+    <div class="skeleton-row"></div>
+    <div class="skeleton-row"></div>
+    <div class="skeleton-row"></div>
+    <div class="skeleton-row"></div>
+  </div>
+
+  <!-- State 2: Empty -->
+  <div id="ruc-empty-state" class="state-panel" hidden>
+    <h2 class="state-panel__title">Sin contribuyentes para mostrar</h2>
+    <p id="ruc-empty-desc" class="state-panel__desc">
+      No se encontraron registros que coincidan con la búsqueda o el estado seleccionado.
+    </p>
+    <button type="button" id="ruc-clear-filters-btn" class="btn">
+      Limpiar filtros
+    </button>
+  </div>
+
+  <!-- State 3: Error -->
+  <div id="ruc-error-state" class="state-panel state-panel--error" role="alert" hidden>
+    <h2 class="state-panel__title">No se pudo cargar el directorio RUC</h2>
+    <p id="ruc-error-message" class="state-panel__desc">
+      Verifica la conexión con el servidor e intenta nuevamente.
+    </p>
+    <button type="button" id="ruc-retry-btn" class="btn">
+      Reintentar
+    </button>
+  </div>
+
+  <!-- State 4: Success -->
+  <div id="ruc-table-wrapper" class="table-scroll" hidden>
+    <table class="data-table" aria-label="Directorio de contribuyentes RUC">
+      <thead>
+        <tr>
+          <th scope="col">RUC</th>
+          <th scope="col">Razón Social</th>
+          <th scope="col">Tipo</th>
+          <th scope="col">Estado</th>
+          <th scope="col">Condición</th>
+          <th scope="col">Ubicación</th>
+          <th scope="col">Última Actualización</th>
+          <th scope="col" class="cell-actions">Detalle</th>
+        </tr>
+      </thead>
+      <tbody id="ruc-table-body"></tbody>
+    </table>
+  </div>
+</section>

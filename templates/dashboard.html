@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Padrón RUC SUNAT y Auditoría MCP{% endblock %}
+
+{% block header %}
+  {% include "partials/dashboard_header.html" %}
+{% endblock %}
+
+{% block content %}
+  {% include "partials/kpi_strip.html" %}
+
+  <nav aria-label="Vistas de consulta">
+    <div class="tabs-nav" role="tablist" aria-label="Secciones del panel">
+      <button
+        type="button"
+        role="tab"
+        id="tab-rucs"
+        class="tab-trigger"
+        aria-selected="true"
+        aria-controls="panel-rucs"
+        tabindex="0"
+      >
+        <span>Directorio RUC</span>
+        <span id="tab-rucs-count" class="tab-count">0</span>
+      </button>
+
+      <button
+        type="button"
+        role="tab"
+        id="tab-audit"
+        class="tab-trigger"
+        aria-selected="false"
+        aria-controls="panel-audit"
+        tabindex="-1"
+      >
+        <span>Auditoría MCP</span>
+        <span id="tab-audit-count" class="tab-count">0</span>
+      </button>
+    </div>
+  </nav>
+
+  {% include "partials/ruc_tab.html" %}
+  {% include "partials/audit_tab.html" %}
+{% endblock %}
+
+{% block overlays %}
+  {% include "partials/ruc_detail_modal.html" %}
+{% endblock %}
+
+{% block scripts %}
+  <script type="module" src="/static/js/dashboard.js"></script>
+{% endblock %}
