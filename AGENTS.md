@@ -1,8 +1,8 @@
 # AGENTS.md — Contrato Local: `ruc-mcp-demo`
 
 ## 1. Propósito y Alcance
-Demostración pedagógica de un servidor **MCP** (*Model Context Protocol*) remoto con transporte *Streamable HTTP*, seguridad **OAuth 2.1 (PKCE + DCR)**, control de acceso por roles (**RBAC**: `viewer`, `operator`, `admin`), validación estricta de RUC SUNAT (módulo 11), auditoría persistente (`audit_logs`) y un **Dashboard web SSR de solo lectura**.
-- **Fuera de alcance:** Producción de video en Remotion (pertenece a un repositorio separado), registro abierto de usuarios finales y operaciones de escritura desde la interfaz web.
+Demostración pedagógica de un servidor **MCP** (*Model Context Protocol*) remoto con transporte *Streamable HTTP*, seguridad **OAuth 2.1 (PKCE + DCR)**, control de acceso por roles (**RBAC**: `viewer`, `operator`, `admin`), validación estricta de RUC SUNAT (módulo 11), auditoría persistente (`audit_logs`) y un **Dashboard web SSR** de consulta, auditoría y alta manual de RUC (sin login para demostración).
+- **Fuera de alcance:** Producción de video en Remotion (pertenece a un repositorio separado), registro abierto de usuarios finales y operaciones de modificación o eliminación (`update`/`delete`) desde la interfaz web.
 
 ## 2. Stack Tecnológico Obligatorio
 - **Lenguaje y Runtime:** Python 3.11+ (gestión de dependencias en `pyproject.toml`).
